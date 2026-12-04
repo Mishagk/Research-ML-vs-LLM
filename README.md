@@ -1,120 +1,102 @@
-# Use cases of LLM with fine-tuning using SFT (Supervised Fine Tuning) to enable small LLM for specific generic and general use cases in the industry
+# Research in use of LLM to ML application
 
-----
+---
 
-The following repository has the main goal of exploring ideas about how a small LLM could be used to solve potentially some very interesting cases in the industry, NOT by replacing traditional development of Machine Learning models, but instead provide another additional mechanism to help provide some unstructured reasoning way, specially for cases in which abstract and not complete information is provided and some very smart with little or no prior knowledge should be applied to solve the problem.
+The following repository has the main goal of exploring ideas about how small LLMs could be used to solve ML problems. The experiments is NOT a proof that classical ML should be replaced by the use of LLMs, instead provides insight about the pros/cons and trade-offs about using both ways. Problems that has little to no information could be good points to apply this ideas as small LLMs could learn some general patterns or features from samples provided.
 
-Be aware: Not real data was used and no real industry case was applied, just generic open random sample cases were defined, using standard information from internet, that means this is just a generic case application with the main goal to understand and provide some insight about the potential use case of SFT with LLM and how could be applied in the industry as one new additional layer to the classical used approaches, mostly relying on Machine Learning models by literacy.
-
-Critical situations provided in literacy in analytics industries like retail, mining, bank, and many others usually follow common problems like:
-- churn prediction
-- propensity score
-- credit score risk (for a loan)
+Critical situations provided in literacy in analytics industries like retail, mining, bank, computer vision, and many others usually follow common problems like:
+- churn prediction 30 days ahead
+- credit risk score
 - customer segmentation
-- customer information sensitivity classification
-and much more cases.
+- personal information classification
+- acquisition propensity score
+- vision models for count object
 
-Here the goal was to use a simple but powerful idea, instead of developing a complex machine learning model, which should be definitely be developed as the primary main solution, this case explores how doing a fine tuning with manually crafted samples to train a model to properly provide an answer about specific cases by the application of supervised fine tuning (SFT).
+---
 
-In this repository multiple use cases with generic, but random data (not real), was applied in order to explore approaches and ideas in which a small LLM like `Qwen3.5-0.8B` was used given its fast speed generation and small weights (`0.8 Billion parameters`).
+**To be aware of**: The datasets used in the notebook are open public datasets, no real industry information was applied. Here the dataset applied with each citation reference:
 
-Main cases explored here:
+| File | Dataset Name | Primary Source | Citation |
+| :--- | :--- | :--- | :--- |
+| `advertising.csv` | **Advertising** | [ISLR Official Data](https://statlearning.com) | James, G., Witten, D., Hastie, T., & Tibshirani, R. (2013). *An Introduction to Statistical Learning: with Applications in R*. Springer. |
+| `bank_marketing.csv` | **Bank Marketing** | [UCI ML Repository (ID 222)](https://uci.edu) | Moro, S., Rita, P., & Cortez, P. (2014). *Bank Marketing* [Dataset]. UCI Machine Learning Repository. https://doi.org |
+| `german_credit.csv` | **Statlog (German Credit Data)** | [UCI ML Repository (ID 144)](https://uci.edu) | Hofmann, H. (1994). *Statlog (German Credit Data)* [Dataset]. UCI Machine Learning Repository. https://doi.org |
+| `hillstrom.csv` | **MineThatData E-Mail Analytics** | [MineThatData Blog](https://minethatdata.com) | Hillstrom, K. (2008). *The MineThatData E-Mail Analytics And Data Mining Challenge* [Dataset]. MineThatData. |
+| `online_retail.csv` | **Online Retail** | [UCI ML Repository (ID 352)](https://uci.edu) | Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org |
+| `online_shoppers.csv` | **Online Shoppers Purchasing Intention** | [UCI ML Repository (ID 468)](https://uci.edu) | Sakar, C., & Kastro, Y. (2018). *Online Shoppers Purchasing Intention Dataset* [Dataset]. UCI Machine Learning Repository. https://doi.org |
+| `telco_customer_churn.csv` | **Telco Customer Churn** | [IBM Sample Data (GitHub)](https://github.com) | IBM Corporation. (2018). *Telco Customer Churn* [Dataset]. IBM Sample Data Sets / Watson Analytics Community. |
 
-## 1) churn detection 30 days ahead
+---
 
-This is a classical problem any retail or bank or any other industry has to solve. Basically the LLM takes context input available and generates a score (low, medium, high) to classify potential churn in 30 days ahead.
+Condition of experiments:
+- the reference dataset was downloaded and processed to generate the target feature as well as input target for ML models and LLM context information samples
+- dataset was divided into train and test sets
+- the ML and LLMs models were trained on train dataset and the test set was used as the unseen (held out) set to measure the generalization of each model
+- It was used 2 LLMs: (Big) `Qwen/Qwen3.5-0.8B` with 0.8 billion parameters  ; (Small) `HuggingFaceTB/SmolLM2-360M-Instruct` with 360 million parameters
+- For ML models it was conducted a search of best model based on a set of potential models with different configurations. The best performance model was used to be compared with the SFT LLM in the research
 
-Conclusion in test: Baseline model show a 50% accuracy and the SFT got an accuracy of 100%. The time increased around x1.6 times.
+Limitations:
+- The training samples were limited to apply the SFT (`supervised fine tuning`) due to computational memory limitations
+- The number of epochs in the SFT was limited to a small number due to time length (quick experiments)
+- The base ML models used limited input features but for further improvement new input features must be developed and integrated to explain better input behavior of time series movement or changes across the time.
 
------
+---
 
-## 2) credit risk score
+Here some of the main insights found in the notebooks:
 
-This is a classical problem any retail or bank or any other industry has to solve. Basically the LLM takes context input available and generates a score (low, medium, high) to classify if a person or entity has risk to pay when a loan is given.
+## 1) Churn detection (30 days ahead)
 
-Conclusion in test: Baseline model show a 66% accuracy and the SFT got an accuracy of 91%. The time increased around x1.2 times.
+small LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/90504694-a81f-4605-98b1-a36067141690" />
 
------
+big LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/2feb038e-6e86-43bd-a169-ee3b79a3c118" />
 
-## 3) customer multi segmentation
+---
 
-This is a classical problem any retail or bank or any other industry has to solve. Basically the LLM takes context input available and generates a classification based on the following classes:
-- `champions`
-- `loyal_steady`
-- `rising_stars`
-- `price_sensitive`
-- `sleeping_vip`
-- `at_risk`
-- `low_engagement`
+## 2) Credit risk score
 
-Conclusion in test: Baseline model show a 57% accuracy and the SFT got an accuracy of 100%. The time remain the same.
+small LLM
 
------
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/988240bc-67b3-42ab-8c75-abd3079932f0" />
 
-## 4) information classification
+big LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/6c6dc6cd-eb63-4a4e-bf9a-815bb1150128" />
 
-This is a problem to help identify personal or sensitive information provided to the LLM. The LLM takes the input and generates the output with personal information hashed or removed to help provide better privacy.
 
-Conclusion in test: Baseline model show a 0% accuracy and the SFT got an accuracy of 62%. The time was reduced by x6 times compared to baseline.
+---
 
------
+## 3) Customer multi segmentation
 
-## 5) propensity score adquistion
+small LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/6484a9fd-8542-462f-a1c2-179e286f5a84" />
 
-This is a classical problem any retail or bank or any other industry has to solve. Basically the LLM takes context input available and generates a score (low, medium, high) to classify if a person or entity has more potential to be a new user to the company.
+big LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/f2f85696-74a5-42a6-8ded-08f8ad904f98" />
 
-Conclusion in test: Baseline model show a 60% accuracy and the SFT got an accuracy of 100%. The time increased around x1.8 times.
 
------
+---
 
-## 6) extra - vision model count objects
+## 4) Acquisition propensity score
 
-This is an extra case that uses the multi-modal capabilities of LLMs like `Qwen3.5-0.8B` to understand image and text as input. Here a simple but very interesting concept of use a multi-modal to fine tune to count was applied.
+small LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/8764d0ea-6018-4c50-a543-5148e8a621ee" />
 
-This may be intuitive, but reality is that most multi-modal LLMs are not very good at counting multiple objects in an image, the more object in the image, the worst the performance to understand and learn to provide the counting.
+big LLM
+<img width="1189" height="340" alt="image" src="https://github.com/user-attachments/assets/9295e47a-8ee3-4215-97a8-e466eecd6f50" />
 
-One key point about this is that nowadays exist models like YOLO / YOLOE from Ultralytics which excel at this tasks due to the nature of learning from compute vision models that combine `CNN` and `CNN Transformer` architecture layers as main model. This approach is really not for that kind of purpose, given is slow and does not fit well the task to be applied.
 
-But the main interesting observation is that due LLMs are not natural for a task like counting in the way YOLO model handle object detection in images, this does show that given LLMs have usually billions of parameters, those parameters somehow can be fine-tuned and learn to detect objects in the images but will not be the best kind of models for intense computer vision tasks like object detection, segmentation or similar. At least not by now, but maybe in a future could improve and achieve better results.
+---
 
-Conclusion in test: Baseline model show a 41% accuracy and the SFT got an accuracy of 70%. The time increased around x1.2 times.
 
-Example of images generated simulated and outputs:
+## 5) Count object in computer vision
 
-#### Inputs
-<img width="272" height="569" alt="image" src="https://github.com/user-attachments/assets/d3be9639-2f2f-419b-a44b-e19e8e152a77" />
-<img width="270" height="566" alt="image" src="https://github.com/user-attachments/assets/fbfb3f5d-76f4-471d-98b8-16e841d39cf9" />
+small LLM
+<img width="989" height="289" alt="image" src="https://github.com/user-attachments/assets/2db5782b-151f-4b35-8e4a-6ec6a34f3496" />
 
-#### Output counting
-<img width="472" height="374" alt="image" src="https://github.com/user-attachments/assets/8a2cf901-ffc6-4341-a54f-781cb8e55d7a" />
-<img width="468" height="371" alt="image" src="https://github.com/user-attachments/assets/e319c0db-8268-4aec-8a5b-eca51c037fe5" />
 
------
+---
 
-## Considerations
+**Discussion**: A key insight overall is that base LLM models can be seen to perform very bad or low accuracy levels in mostly all cases, but the SFT do show an improved performance and very close compared to the base ML models trained. Should be considered that LLM has some negative points towards the `explainability` due to the lack of statistical or natural methods to translate how the model learned internally, on the other hand these models cannot do quick or near sub-milliseconds responses compared to ML models in which response is closer to 0s response with less computational power required.
 
-1) The achieved output performance is based on some samples that could represent or not a proper case condition and the expected output. That means, in some cases the expected output could be different so business understanding and sample quality will impact a lot to make better fine tuning of a base LLM. For achieving better results in a real use case, more samples should be crafted to express every potential use case ranging from simple to complex cases to be used, as well as better expected output format and details. If some of those fail to be good or high quality level, the model will potentially not learn how to properly generate the output or could learn some conflict cases that are not clear for any model to learn if contradictions are given in the examples cases.
-
-2) The given use cases have simulated random data, nothing is real and nothing is related to some specific real case, is focused on a generic knowledge, meaning is not real and is used for learning experiments only, for generic cases to be used as any case.For real use case, should be evaluated real features, real data ans specific information available, this just uses general open knowledge that could be found on internet.
-
-3) The tasks developed as experiments may not fill a real industrial case, due to the lack of complex real cases or situations in which may be ambiguous to teach a model. For example, in real case situations the real available information could be messy and not really proper to be used, so this approaches will struggle to handle and process properly the context to be feed into the model.
-
-4) One main limitation found is the memory and compute capacity, the given notebooks contains small train-test datasets, but as the dataset grows in cases, the memory usage will peak to potentially the limit of any common laptop, so a cloud provider will be required to process or compute big amount of fine-tune cases to train LLMs with larger datasets or with larger model weight parameters.
-
-5) Generative AI was used to craft the example datasets in order to be able to apply SFT for each case. Will be suggested to develop or conduct a little PoC (Proof of Concept) with real human hand crafted cases to see if a base pre-trained model can handle or not properly each use case. The model could potentially generalize its knowledge to new domains or may not, that is something to be conducted and validate prior to go into a full complete industrial solution that could just be a waste of time and money.
-
-----
-
-Some image about each output notebook:
-
-### Churn case
-<img width="708" height="146" alt="image" src="https://github.com/user-attachments/assets/f36abb39-5754-48ca-a316-14be5d6e140b" />
-<img width="616" height="146" alt="image" src="https://github.com/user-attachments/assets/2317b22d-a3b6-4a36-ac0d-e80b9741729f" />
-
-### Segmentation case
-<img width="852" height="163" alt="image" src="https://github.com/user-attachments/assets/42357076-193b-408f-8b90-9ca4c633392e" />
-<img width="629" height="167" alt="image" src="https://github.com/user-attachments/assets/1801efcb-fc84-4800-a741-17cff40a242d" />
-
-### Propensity score
-<img width="617" height="179" alt="image" src="https://github.com/user-attachments/assets/c3be1092-82a8-4206-9aac-1ef70f847546" />
-<img width="656" height="175" alt="image" src="https://github.com/user-attachments/assets/9d410d82-127e-41d5-b75d-26fdad7da97b" />
+**Important**: The output seen in the notebooks are just for base reference that could be expanded and explored further more with new approaches, new models and new techniques as well. For LLM models, new versions and new models could be tested.
